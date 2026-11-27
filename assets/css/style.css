@@ -1848,3 +1848,141 @@ html.is-bf { --bar-h: 46px; }
 .eyebrow__keep { display: inline-block; }
 .bf-how__alt { font-size: 0.9rem; }
 .bf-how__alt a { color: var(--bf-red-light); text-decoration: underline; }
+
+/* ==========================================================================
+   REFONTE V2 — scène d'entrée, accès rapide, gadget cardio, effets, pulse
+   ========================================================================== */
+@keyframes v2-draw { to { stroke-dashoffset: 0; } }
+@keyframes v2-beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.12); } 28% { transform: scale(1); } 42% { transform: scale(1.07); } 70% { transform: scale(1); } }
+@keyframes v2-ring { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes v2-fadeup { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes v2-scan { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: -1400; } }
+
+/* --- Scène d'entrée --- */
+html.is-intro body { overflow: hidden; }
+.intro {
+  position: fixed; inset: 0; z-index: 500;
+  display: grid; place-items: center;
+  background: radial-gradient(50% 45% at 50% 45%, rgba(224, 184, 90, .14), transparent 70%), #050505;
+  cursor: pointer;
+  transition: opacity .6s ease, visibility .6s ease;
+}
+.intro.is-done { opacity: 0; visibility: hidden; }
+.intro__inner { width: min(520px, 80vw); text-align: center; }
+.intro__logo { width: 46%; height: auto; margin: 0 auto; animation: v2-fadeup .6s ease both, v2-beat 1s ease-in-out .5s 2; }
+.intro__ecg { display: block; width: 100%; height: 90px; margin-top: 6px; }
+.intro__ecg polyline { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: 700; stroke-dashoffset: 700; animation: v2-draw 1.3s ease-out .35s forwards; filter: drop-shadow(0 0 8px rgba(224,184,90,.7)); }
+.intro__name { margin: 8px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: .12em;
+  background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; animation: v2-fadeup .6s ease 1.1s both; }
+.intro__name span { display: block; font-size: .32em; letter-spacing: .9em; margin-top: 4px; }
+
+/* --- Accès rapide (remplace le bandeau défilant) --- */
+.quick { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-alt); }
+.quick__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.quick__item {
+  display: flex; align-items: center; gap: 14px; padding: 22px 18px;
+  border-right: 1px solid var(--border); transition: background .25s ease;
+}
+.quick__item:last-child { border-right: 0; }
+.quick__item strong { display: block; font-size: 1rem; }
+.quick__item small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; }
+.quick__item:hover { background: rgba(224, 184, 90, .06); }
+.quick__icon { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(224, 184, 90, .4); background: var(--accent-soft); transition: transform .25s ease, box-shadow .25s ease; }
+.quick__icon svg, .pillars__icon svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1024px) { .quick__grid { grid-template-columns: 1fr 1fr; } .quick__item:nth-child(2) { border-right: 0; } .quick__item:nth-child(-n+2) { border-bottom: 1px solid var(--border); } }
+@media (max-width: 640px) { .quick__item { padding: 16px 12px; gap: 10px; } .quick__icon { width: 38px; height: 38px; } .quick__item small { font-size: .74rem; } }
+
+/* --- Effets au survol des icônes --- */
+.quick__item:hover .quick__icon,
+.pillars li:hover .pillars__icon,
+.zones li:hover svg,
+.contact-list li:hover svg,
+.world:hover .world__icon {
+  animation: v2-beat 1s ease-in-out infinite;
+  box-shadow: 0 0 0 6px rgba(224, 184, 90, .08), 0 0 24px rgba(224, 184, 90, .35);
+}
+.pillars__icon, .zones svg, .contact-list svg, .world__icon { transition: transform .25s ease, box-shadow .25s ease; }
+.pillars li, .step, .testimonial, .offer, .bf-deal { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.pillars li:hover, .step:hover, .testimonial:hover { transform: translateY(-4px); border-color: rgba(224, 184, 90, .5); box-shadow: 0 20px 40px -24px rgba(224, 184, 90, .45); }
+.offer:hover { transform: translateY(-3px); box-shadow: 0 24px 50px -30px rgba(224, 184, 90, .5); }
+.step:hover .step__num { color: var(--accent); text-shadow: 0 0 18px rgba(224, 184, 90, .6); }
+.btn { transition: transform .2s ease, box-shadow .2s ease, background-position .3s ease; }
+.btn:hover { transform: translateY(-2px); }
+
+/* --- Bouton Instagram aux couleurs du site --- */
+.dm-float--pulse {
+  background: #0b0b0b; color: var(--text);
+  border: 1px solid rgba(224, 184, 90, .7);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .9), 0 0 24px -6px rgba(224, 184, 90, .5);
+}
+.dm-float--pulse svg { stroke: var(--accent); animation: v2-beat 1.6s ease-in-out infinite; }
+.dm-float--pulse svg .fill { fill: var(--accent); }
+.dm-float--pulse strong { color: var(--accent); }
+.dm-float--pulse:hover { box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .9), 0 0 32px -4px rgba(224, 184, 90, .7); }
+.dm-float__ring { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgba(224, 184, 90, .6); animation: v2-ring 2s ease-out infinite; pointer-events: none; }
+
+/* --- Gadget cardio --- */
+.cardio { background: radial-gradient(45% 60% at 85% 50%, rgba(224, 184, 90, .1), transparent 70%); }
+.cardio__inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+.cardio__form { display: grid; gap: 26px; margin-top: 28px; }
+.cardio__field > span:first-child, .cardio__goals legend { display: block; margin-bottom: 12px; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cardio__age { display: flex; align-items: center; gap: 18px; }
+.cardio__age output { min-width: 78px; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; color: var(--accent); }
+.cardio__age input { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none;
+  background: linear-gradient(90deg, var(--accent) var(--fill, 25%), var(--border) var(--fill, 25%)); }
+.cardio__age input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 4px solid #0b0b0b; box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(224,184,90,.6); cursor: pointer; }
+.cardio__age input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 4px solid #0b0b0b; cursor: pointer; }
+.cardio__goals { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.cardio__goals label { cursor: pointer; }
+.cardio__goals input { position: absolute; opacity: 0; pointer-events: none; }
+.cardio__goals span { display: inline-block; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: .92rem; transition: all .2s ease; }
+.cardio__goals label:hover span { border-color: rgba(224, 184, 90, .6); }
+.cardio__goals input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.cardio__goals input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cardio__result { position: relative; padding: 36px 32px 28px; border-radius: 24px; text-align: center;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(224, 184, 90, .16), transparent 70%), var(--surface); border: 1px solid rgba(224, 184, 90, .35); }
+.cardio__heart { width: 150px; margin: 0 auto; }
+.cardio__heart img { width: 100%; height: auto; animation: v2-beat var(--beat, .8s) ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(224, 184, 90, .45)); }
+.cardio__ecg { display: block; width: 100%; height: 56px; margin: 4px 0 6px; }
+.cardio__ecg polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 260 1400; animation: v2-scan var(--beat, 1.6s) linear infinite; filter: drop-shadow(0 0 6px rgba(224,184,90,.7)); }
+.cardio__label { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cardio__bpm { margin: 4px 0 2px; line-height: 1; }
+.cardio__bpm strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.8rem, 6vw, 4rem); background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cardio__bpm span { margin-left: 8px; color: var(--muted); font-weight: 700; }
+.cardio__zone { margin: 8px 0 4px; font-weight: 700; color: var(--text); }
+.cardio__max { margin: 0 0 22px; color: var(--muted); font-size: .9rem; }
+.cardio__max strong { color: var(--text); }
+.cardio__note { margin: 14px 0 0; font-size: .75rem; color: var(--muted); }
+@media (max-width: 1024px) { .cardio__inner { grid-template-columns: 1fr; gap: 36px; } }
+@media (max-width: 640px) { .cardio__result { padding: 28px 20px 22px; } .cardio__heart { width: 120px; } }
+
+/* --- Pulse du pied de page (ordinateur uniquement) --- */
+.footer-pulse { display: none; }
+@media (min-width: 1025px) {
+  .footer { position: relative; }
+  .footer-pulse { display: block; position: relative; height: 140px; margin-bottom: 8px; }
+  .footer-pulse__line { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .footer-pulse__line polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .footer-pulse__base { stroke: rgba(224, 184, 90, .15); }
+  .footer-pulse__beat { stroke: var(--accent); stroke-dasharray: 300 1500; animation: v2-scan 2.4s linear infinite; filter: drop-shadow(0 0 10px rgba(224, 184, 90, .9)); }
+  .footer-pulse__logo { position: absolute; left: 50%; top: 50%; width: 110px; height: auto; transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #050505 55%, transparent 70%); padding: 14px; }
+  .footer-pulse__logo { animation: v2-footbeat 1.2s ease-in-out infinite; }
+}
+@keyframes v2-footbeat { 0%,100% { transform: translate(-50%,-50%) scale(1); } 14% { transform: translate(-50%,-50%) scale(1.14); } 28% { transform: translate(-50%,-50%) scale(1); } 42% { transform: translate(-50%,-50%) scale(1.08); } 70% { transform: translate(-50%,-50%) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .cardio__heart img, .cardio__ecg polyline, .footer-pulse__beat, .footer-pulse__logo, .dm-float--pulse svg, .dm-float__ring { animation: none !important; }
+}
+.quick__item > span:last-child { min-width: 0; }
+.quick__item small { white-space: nowrap; }
+@media (max-width: 640px) {
+  .quick__grid { grid-template-columns: 1fr; }
+  .quick__item, .quick__item:nth-child(2) { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px 6px; }
+  .quick__item:last-child { border-bottom: 0; }
+}
+@keyframes v2-ring-wide { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.08, 1.5); opacity: 0; } }
+@media (min-width: 641px) { .dm-float__ring { animation-name: v2-ring-wide; } }
+.dm-float--pulse { position: fixed; }

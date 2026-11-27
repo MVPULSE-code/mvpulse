@@ -2,6 +2,28 @@
 
 document.documentElement.classList.remove("no-js");
 
+// ----- Scène d'entrée : une fois par visite -----
+let introDelay = 0;
+(() => {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+  let seen = false;
+  try { seen = sessionStorage.getItem("intro-seen") === "1"; } catch (e) {}
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (seen || reduce) { intro.remove(); return; }
+  introDelay = 2300;
+  document.documentElement.classList.add("is-intro");
+  const close = () => {
+    if (!intro.isConnected) return;
+    intro.classList.add("is-done");
+    document.documentElement.classList.remove("is-intro");
+    try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {}
+    setTimeout(() => intro.remove(), 700);
+  };
+  intro.addEventListener("click", close);
+  setTimeout(close, 2300);
+})();
+
 // ----- Black Friday -----
 // L'opération s'affiche (bandeau, section, prix barrés) uniquement entre ces deux dates,
 // puis disparaît toute seule. Pour la prolonger ou la refaire, change simplement les dates.
@@ -54,7 +76,7 @@ if (isBlackFriday()) {
       setTimeout(() => {
         pop.hidden = false;
         requestAnimationFrame(() => pop.classList.add("is-open"));
-      }, 2500);
+      }, 2500 + introDelay);
     }
     pop.addEventListener("click", (e) => {
       if (e.target === pop || e.target.closest(".bf-pop__close") || e.target.closest(".bf-pop__cta")) closePop();
@@ -138,3 +160,39 @@ if ("IntersectionObserver" in window) {
 
 // ----- Année du footer -----
 document.getElementById("year").textContent = new Date().getFullYear();
+
+// ----- Gadget : zone cardio -----
+(() => {
+  const age = document.getElementById("cardio-age");
+  if (!age) return;
+  const out = document.getElementById("cardio-age-out");
+  const range = document.getElementById("cardio-range");
+  const zone = document.getElementById("cardio-zone");
+  const max = document.getElementById("cardio-max");
+  const heart = document.getElementById("cardio-heart");
+  const ecg = document.querySelector(".cardio__ecg");
+  const goals = {
+    perte: [0.6, 0.7, "Zone 2 · brûle-graisses"],
+    forme: [0.5, 0.65, "Zone 1-2 · reprise en douceur"],
+    endurance: [0.7, 0.8, "Zone 3 · endurance aérobie"],
+    perf: [0.8, 0.9, "Zone 4 · seuil & performance"],
+  };
+  const update = () => {
+    const a = Number(age.value);
+    const fcMax = Math.round(208 - 0.7 * a);
+    const g = document.querySelector('input[name="goal"]:checked').value;
+    const [lo, hi, label] = goals[g];
+    const low = Math.round(fcMax * lo), high = Math.round(fcMax * hi);
+    out.textContent = a + " ans";
+    range.textContent = low + " – " + high;
+    zone.textContent = label;
+    max.textContent = fcMax + " bpm";
+    const beat = 60 / ((low + high) / 2);
+    heart.style.setProperty("--beat", beat.toFixed(2) + "s");
+    ecg.style.setProperty("--beat", (beat * 2).toFixed(2) + "s");
+    age.style.setProperty("--fill", ((a - age.min) / (age.max - age.min)) * 100 + "%");
+  };
+  age.addEventListener("input", update);
+  document.querySelectorAll('input[name="goal"]').forEach((r) => r.addEventListener("change", update));
+  update();
+})();
