@@ -31,7 +31,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Varino&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -641,38 +641,52 @@
       </div>
     </section>
 
-    <!-- ===== GADGET : CALCULATEUR DE ZONE CARDIO ===== -->
-    <section class="section cardio" id="cardio">
-      <div class="container cardio__inner">
-        <div class="cardio__intro">
-          <p class="eyebrow reveal">Ton pouls, ton objectif</p>
-          <h2 class="section__title reveal">Calcule ta <span class="accent">zone cardio</span></h2>
-          <p class="section__sub reveal">Indique ton âge et ton objectif : on te donne la fréquence cardiaque idéale pour progresser. Ton coach construit ensuite tes séances autour.</p>
-          <form class="cardio__form reveal" id="cardio-form" novalidate>
-            <label class="cardio__field">
-              <span>Ton âge</span>
-              <span class="cardio__age"><input type="range" id="cardio-age" min="14" max="80" value="30"><output id="cardio-age-out">30 ans</output></span>
-            </label>
-            <fieldset class="cardio__goals">
-              <legend>Ton objectif</legend>
-              <label><input type="radio" name="goal" value="perte" checked><span>Perte de poids</span></label>
-              <label><input type="radio" name="goal" value="forme"><span>Remise en forme</span></label>
-              <label><input type="radio" name="goal" value="endurance"><span>Endurance</span></label>
-              <label><input type="radio" name="goal" value="perf"><span>Performance</span></label>
+    <!-- ===== TEST : QUELLE FORMULE EST FAITE POUR TOI ? ===== -->
+    <section class="section match" id="test">
+      <div class="container match__inner">
+        <div class="match__intro">
+          <p class="eyebrow reveal">Le test MVPulse</p>
+          <h2 class="section__title reveal">Quelle formule est <span class="accent">faite pour toi</span> ?</h2>
+          <p class="section__sub reveal">4 questions, 20 secondes : on te propose la formule qui colle à ta vie, à ton objectif et à l'endroit où tu es.</p>
+          <ul class="match__perks reveal">
+            <li>Où que tu sois, on a une solution</li>
+            <li>Seul·e, à deux ou en groupe</li>
+            <li>Sans engagement</li>
+          </ul>
+        </div>
+        <div class="match__card reveal" aria-live="polite">
+          <div class="match__bar"><span id="match-bar"></span></div>
+          <form id="match-form" novalidate>
+            <fieldset class="match__step" data-step="1">
+              <legend><span class="match__n">1/4</span>Où habites-tu ?</legend>
+              <div class="match__opts"><label class="match__opt"><input type="radio" name="lieu" value="var"><span class="match__ico">📍</span><span>Dans le Var (83)</span></label><label class="match__opt"><input type="radio" name="lieu" value="am"><span class="match__ico">📍</span><span>Dans les Alpes-Maritimes (06)</span></label><label class="match__opt"><input type="radio" name="lieu" value="loin"><span class="match__ico">🌍</span><span>Ailleurs, en France ou à l'étranger</span></label></div>
+            </fieldset>
+            <fieldset class="match__step" data-step="2">
+              <legend><span class="match__n">2/4</span>Comment aimes-tu t'entraîner ?</legend>
+              <div class="match__opts"><label class="match__opt"><input type="radio" name="format" value="solo"><span class="match__ico">💪</span><span>En solo, avec mon coach</span></label><label class="match__opt"><input type="radio" name="format" value="groupe"><span class="match__ico">👥</span><span>À plusieurs, en groupe</span></label><label class="match__opt"><input type="radio" name="format" value="auto"><span class="match__ico">📋</span><span>En autonomie, avec un programme</span></label></div>
+            </fieldset>
+            <fieldset class="match__step" data-step="3">
+              <legend><span class="match__n">3/4</span>Ton objectif principal ?</legend>
+              <div class="match__opts"><label class="match__opt"><input type="radio" name="objectif" value="poids"><span class="match__ico">🔥</span><span>Perdre du poids</span></label><label class="match__opt"><input type="radio" name="objectif" value="forme"><span class="match__ico">⚡</span><span>Me remettre en forme</span></label><label class="match__opt"><input type="radio" name="objectif" value="muscle"><span class="match__ico">🏋️</span><span>Prendre du muscle</span></label><label class="match__opt"><input type="radio" name="objectif" value="perf"><span class="match__ico">🏆</span><span>Gagner en performance</span></label></div>
+            </fieldset>
+            <fieldset class="match__step" data-step="4">
+              <legend><span class="match__n">4/4</span>Quel suivi te tente ?</legend>
+              <div class="match__opts"><label class="match__opt"><input type="radio" name="rythme" value="test"><span class="match__ico">✨</span><span>Tester, quelques séances</span></label><label class="match__opt"><input type="radio" name="rythme" value="regulier"><span class="match__ico">📅</span><span>Un suivi régulier sur plusieurs mois</span></label><label class="match__opt"><input type="radio" name="rythme" value="intensif"><span class="match__ico">🚀</span><span>Un accompagnement complet et intensif</span></label></div>
             </fieldset>
           </form>
-        </div>
-        <div class="cardio__result reveal" aria-live="polite">
-          <div class="cardio__heart" id="cardio-heart">
-            <img src="assets/img/logo-icon.png" alt="" width="200" height="138">
+          <div class="match__result" id="match-result" hidden>
+            <p class="match__kicker">Ta formule idéale</p>
+            <h3 class="match__name" id="match-name"></h3>
+            <p class="match__price" id="match-price"></p>
+            <p class="match__why" id="match-why"></p>
+            <p class="match__alt" id="match-alt"></p>
+            <div class="match__cta">
+              <a href="#contact" class="btn" id="match-book">Je réserve ma séance découverte</a>
+              <a href="#offres" class="btn btn--ghost" id="match-see">Voir l'offre</a>
+            </div>
+            <button type="button" class="match__restart" id="match-restart">↺ Refaire le test</button>
           </div>
-          <svg class="cardio__ecg" viewBox="0 0 520 120" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,60 160,60 190,60 205,20 225,100 245,10 262,60 300,60 330,60 345,40 360,75 372,60 520,60"/></svg>
-          <p class="cardio__label">Ta zone idéale</p>
-          <p class="cardio__bpm"><strong id="cardio-range">124 – 145</strong><span>bpm</span></p>
-          <p class="cardio__zone" id="cardio-zone">Zone 2 · brûle-graisses</p>
-          <p class="cardio__max">Fréquence cardiaque max estimée : <strong id="cardio-max">187 bpm</strong></p>
-          <a href="#contact" class="btn btn--block">Je veux un programme dans ma zone</a>
-          <p class="cardio__note">Estimation indicative (formule de Tanaka), ne remplace pas un avis médical.</p>
+          <button type="button" class="match__back" id="match-back" hidden>← Retour</button>
         </div>
       </div>
     </section>

@@ -161,38 +161,89 @@ if ("IntersectionObserver" in window) {
 // ----- Année du footer -----
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// ----- Gadget : zone cardio -----
+// ----- Test : quelle formule est faite pour toi ? -----
 (() => {
-  const age = document.getElementById("cardio-age");
-  if (!age) return;
-  const out = document.getElementById("cardio-age-out");
-  const range = document.getElementById("cardio-range");
-  const zone = document.getElementById("cardio-zone");
-  const max = document.getElementById("cardio-max");
-  const heart = document.getElementById("cardio-heart");
-  const ecg = document.querySelector(".cardio__ecg");
-  const goals = {
-    perte: [0.6, 0.7, "Zone 2 · brûle-graisses"],
-    forme: [0.5, 0.65, "Zone 1-2 · reprise en douceur"],
-    endurance: [0.7, 0.8, "Zone 3 · endurance aérobie"],
-    perf: [0.8, 0.9, "Zone 4 · seuil & performance"],
+  const form = document.getElementById("match-form");
+  if (!form) return;
+  const steps = [...form.querySelectorAll(".match__step")];
+  const bar = document.getElementById("match-bar");
+  const back = document.getElementById("match-back");
+  const result = document.getElementById("match-result");
+  let cur = 0;
+  const show = (i) => {
+    cur = i;
+    steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    bar.style.width = (i / steps.length) * 100 + "%";
+    back.hidden = i === 0;
+    form.hidden = false; result.hidden = true;
   };
-  const update = () => {
-    const a = Number(age.value);
-    const fcMax = Math.round(208 - 0.7 * a);
-    const g = document.querySelector('input[name="goal"]:checked').value;
-    const [lo, hi, label] = goals[g];
-    const low = Math.round(fcMax * lo), high = Math.round(fcMax * hi);
-    out.textContent = a + " ans";
-    range.textContent = low + " – " + high;
-    zone.textContent = label;
-    max.textContent = fcMax + " bpm";
-    const beat = 60 / ((low + high) / 2);
-    heart.style.setProperty("--beat", beat.toFixed(2) + "s");
-    ecg.style.setProperty("--beat", (beat * 2).toFixed(2) + "s");
-    age.style.setProperty("--fill", ((a - age.min) / (age.max - age.min)) * 100 + "%");
+  const OFFERS = {
+    domicile: ["Coaching à domicile · séance à l'unité", 80, 40, "", "#offre-domicile"],
+    pack8: ["Coaching à domicile · pack 8 séances", 480, 240, "", "#offre-domicile"],
+    collectif: ["Cours collectif en extérieur", 15, 10, " / personne", "#offre-collectif"],
+    carte5: ["Carte 5 séances collectives", 60, 42, "", "#offre-collectif"],
+    visio: ["Coaching en visio · séance à l'unité", 50, 35, "", "#offre-distance"],
+    programme: ["Programme personnalisé", 90, 45, "", "#offre-distance"],
+    bilan: ["Bilan + programme sur-mesure", 150, 75, "", "#offre-distance"],
+    essentiel: ["MVPulse Essentiel", 240, 120, " / mois", "#offre-essentiel"],
+    argent: ["Accompagnement Premium Argent", 290, 145, " / mois", "#offre-premium"],
+    or: ["Accompagnement Premium Or", 520, 260, " / mois", "#offre-premium"],
   };
-  age.addEventListener("input", update);
-  document.querySelectorAll('input[name="goal"]').forEach((r) => r.addEventListener("change", update));
-  update();
+  const GOAL = {
+    poids: "perdre du poids durablement",
+    forme: "te remettre en forme à ton rythme",
+    muscle: "prendre du muscle avec une progression structurée",
+    perf: "gagner en performance",
+  };
+  const COACH = { var: "avec Valentin, basé à Hyères", am: "avec Morgan, basé à Nice" };
+  const pick = (a) => {
+    const loin = a.lieu === "loin", g = GOAL[a.objectif], coach = COACH[a.lieu];
+    if (a.format === "groupe") {
+      if (loin && a.rythme !== "test") return ["essentiel", `Nos cours collectifs ont lieu dans le Var et les Alpes-Maritimes. Pour toi qui es loin du sud, le meilleur suivi pour ${g}, c'est MVPulse Essentiel : une séance visio par semaine, un programme sur-mesure et un bilan mensuel.`,
+        "Envie de tester d'abord ? Une séance visio à l'unité, c'est possible aussi."];
+      if (loin) return ["visio", `Nos cours collectifs ont lieu dans le Var et les Alpes-Maritimes. Pour toi qui es loin du sud, le plus efficace pour ${g}, c'est le coaching en visio : ton coach, en direct, où que tu sois.`,
+        "Envie de le faire à deux ? Une séance visio se partage très bien avec un proche."];
+      if (a.rythme === "test") return ["collectif", `L'énergie du groupe pour ${g} : une séance de circuit training en plein air, encadrée par un coach ${coach}.`,
+        "Tu viens à deux ? Le tarif duo te fait profiter d'un prix réduit par personne."];
+      return ["carte5", `Pour ${g} en restant motivé·e par le groupe, la carte 5 séances te permet de venir régulièrement aux cours en extérieur ${coach}.`,
+        "Tu viens à deux ? Le tarif duo te fait profiter d'un prix réduit par personne."];
+    }
+    if (a.format === "auto") {
+      if (a.rythme === "test") return ["programme", `Un programme de 4 séances conçu pour ${g}, à suivre en autonomie, quand tu veux${loin ? ", où que tu sois" : ""}.`, ""];
+      if (a.rythme === "regulier") return ["bilan", `On commence par un bilan complet, puis on te construit un programme sur-mesure pour ${g}. Idéal pour t'entraîner seul·e, mais sur de bonnes bases.`, ""];
+      return ["essentiel", `Ton programme sur-mesure, plus une séance visio chaque semaine, un bilan mensuel et des conseils nutrition pour ${g} sans jamais être seul·e.`, ""];
+    }
+    if (loin) {
+      if (a.rythme === "test") return ["visio", `Pas besoin d'habiter dans le sud : une séance individuelle en visio avec ton coach pour ${g}, où que tu sois.`, ""];
+      return ["essentiel", `Le meilleur suivi à distance pour ${g} : une séance visio par semaine, un programme sur-mesure, un bilan mensuel et des conseils nutrition.`, ""];
+    }
+    if (a.rythme === "test") return ["domicile", `Ton coach vient chez toi ${coach} pour une séance 100 % adaptée à ton objectif : ${g}.`,
+      "Tu accroches ? Les packs 4, 8 et 12 séances font baisser le prix de chaque séance."];
+    if (a.rythme === "regulier") return ["argent", `Une séance de coaching par semaine ${coach}, un programme sur-mesure, un suivi individualisé et un bilan mensuel pour ${g}.`,
+      "Tu préfères payer à la séance ? Le pack 8 séances à domicile est aussi une très bonne option."];
+    return ["or", `Deux séances par semaine ${coach}, un programme sur-mesure et un programme alimentaire personnalisé : la formule la plus complète pour ${g}.`,
+      "Envie d'aller encore plus loin ? La formule Platine te donne en plus la priorité dans les disponibilités."];
+  };
+  const finish = () => {
+    const a = Object.fromEntries(new FormData(form));
+    const [key, why, alt] = pick(a);
+    const [name, price, bf, unit, anchor] = OFFERS[key];
+    const isBf = document.documentElement.classList.contains("is-bf");
+    document.getElementById("match-name").textContent = name;
+    document.getElementById("match-price").innerHTML = isBf
+      ? `<s>${price} €</s>${bf} €${unit}<span class="tag">Black Friday</span>`
+      : `${price} €${unit}`;
+    document.getElementById("match-why").textContent = why;
+    document.getElementById("match-alt").textContent = alt;
+    document.getElementById("match-see").href = anchor;
+    bar.style.width = "100%";
+    form.hidden = true; back.hidden = true; result.hidden = false;
+  };
+  form.addEventListener("change", (e) => {
+    if (!e.target.matches("input[type=radio]")) return;
+    setTimeout(() => (cur < steps.length - 1 ? show(cur + 1) : finish()), 220);
+  });
+  back.addEventListener("click", () => show(Math.max(0, cur - 1)));
+  document.getElementById("match-restart").addEventListener("click", () => { form.reset(); show(0); });
+  show(0);
 })();
