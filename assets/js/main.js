@@ -179,15 +179,26 @@ document.getElementById("year").textContent = new Date().getFullYear();
   };
   const OFFERS = {
     domicile: ["Coaching à domicile · séance à l'unité", 80, 40, "", "#offre-domicile"],
+    pack4: ["Coaching à domicile · pack 4 séances", 260, 130, "", "#offre-domicile"],
     pack8: ["Coaching à domicile · pack 8 séances", 480, 240, "", "#offre-domicile"],
-    collectif: ["Cours collectif en extérieur", 15, 10, " / personne", "#offre-collectif"],
+    pack12: ["Coaching à domicile · pack 12 séances", 660, 330, "", "#offre-domicile"],
+    collectif: ["Cours collectif en extérieur", 15, 10, " / pers.", "#offre-collectif"],
+    duo: ["Cours collectif · tarif duo", 10, 7, " / pers.", "#offre-collectif"],
     carte5: ["Carte 5 séances collectives", 60, 42, "", "#offre-collectif"],
     visio: ["Coaching en visio · séance à l'unité", 50, 35, "", "#offre-distance"],
     programme: ["Programme personnalisé", 90, 45, "", "#offre-distance"],
     bilan: ["Bilan + programme sur-mesure", 150, 75, "", "#offre-distance"],
     essentiel: ["MVPulse Essentiel", 240, 120, " / mois", "#offre-essentiel"],
-    argent: ["Accompagnement Premium Argent", 290, 145, " / mois", "#offre-premium"],
-    or: ["Accompagnement Premium Or", 520, 260, " / mois", "#offre-premium"],
+    argent: ["Premium Argent", 290, 145, " / mois", "#offre-premium"],
+    or: ["Premium Or", 520, 260, " / mois", "#offre-premium"],
+    platine: ["Premium Platine", 750, 375, " / mois", "#offre-premium"],
+  };
+  const NOTE = {
+    domicile: "Une séance chez toi pour tester", pack4: "Pour démarrer sur 1 mois", pack8: "Le bon rythme pour progresser",
+    pack12: "Le meilleur prix par séance", collectif: "Une séance en groupe, en plein air", duo: "Viens à deux, payez moins",
+    carte5: "Pour venir régulièrement", visio: "Ton coach en direct, où que tu sois", programme: "4 séances à suivre en autonomie",
+    bilan: "Bilan complet + programme conçu pour toi", essentiel: "Visio chaque semaine + programme + bilan mensuel",
+    argent: "1 séance / semaine en présentiel", or: "2 séances / semaine + programme alimentaire", platine: "3 séances / semaine + priorité",
   };
   const GOAL = {
     poids: "perdre du poids durablement",
@@ -197,45 +208,39 @@ document.getElementById("year").textContent = new Date().getFullYear();
   };
   const COACH = { var: "avec Valentin, basé à Hyères", am: "avec Morgan, basé à Nice" };
   const pick = (a) => {
-    const loin = a.lieu === "loin", g = GOAL[a.objectif], coach = COACH[a.lieu];
+    const loin = a.lieu === "loin", g = GOAL[a.objectif], coach = COACH[a.lieu], t = a.rythme;
     if (a.format === "groupe") {
-      if (loin && a.rythme !== "test") return ["essentiel", `Nos cours collectifs ont lieu dans le Var et les Alpes-Maritimes. Pour toi qui es loin du sud, le meilleur suivi pour ${g}, c'est MVPulse Essentiel : une séance visio par semaine, un programme sur-mesure et un bilan mensuel.`,
-        "Envie de tester d'abord ? Une séance visio à l'unité, c'est possible aussi."];
-      if (loin) return ["visio", `Nos cours collectifs ont lieu dans le Var et les Alpes-Maritimes. Pour toi qui es loin du sud, le plus efficace pour ${g}, c'est le coaching en visio : ton coach, en direct, où que tu sois.`,
-        "Envie de le faire à deux ? Une séance visio se partage très bien avec un proche."];
-      if (a.rythme === "test") return ["collectif", `L'énergie du groupe pour ${g} : une séance de circuit training en plein air, encadrée par un coach ${coach}.`,
-        "Tu viens à deux ? Le tarif duo te fait profiter d'un prix réduit par personne."];
-      return ["carte5", `Pour ${g} en restant motivé·e par le groupe, la carte 5 séances te permet de venir régulièrement aux cours en extérieur ${coach}.`,
-        "Tu viens à deux ? Le tarif duo te fait profiter d'un prix réduit par personne."];
+      if (loin) return t === "test"
+        ? ["visio", `Nos cours collectifs ont lieu dans le Var et les Alpes-Maritimes. Loin du sud, le plus simple pour ${g}, c'est le coaching en visio : ton coach en direct, où que tu sois.`, ["essentiel", "programme"]]
+        : ["essentiel", `Nos cours collectifs ont lieu dans le Var et les Alpes-Maritimes. Loin du sud, le meilleur suivi pour ${g}, c'est MVPulse Essentiel : une séance visio par semaine, un programme sur-mesure et un bilan mensuel.`, ["visio", "bilan"]];
+      if (t === "test") return ["collectif", `L'énergie du groupe pour ${g} : une séance de circuit training en plein air, encadrée par un coach ${coach}.`, ["duo", "carte5"]];
+      return ["carte5", `Pour ${g} en restant motivé·e par le groupe, la carte 5 séances te permet de venir régulièrement aux cours en extérieur ${coach}.`, ["duo", t === "intensif" ? "argent" : "collectif"]];
     }
     if (a.format === "auto") {
-      if (a.rythme === "test") return ["programme", `Un programme de 4 séances conçu pour ${g}, à suivre en autonomie, quand tu veux${loin ? ", où que tu sois" : ""}.`, ""];
-      if (a.rythme === "regulier") return ["bilan", `On commence par un bilan complet, puis on te construit un programme sur-mesure pour ${g}. Idéal pour t'entraîner seul·e, mais sur de bonnes bases.`, ""];
-      return ["essentiel", `Ton programme sur-mesure, plus une séance visio chaque semaine, un bilan mensuel et des conseils nutrition pour ${g} sans jamais être seul·e.`, ""];
+      if (t === "test") return ["programme", `Un programme de 4 séances conçu pour ${g}, à suivre en autonomie, quand tu veux${loin ? ", où que tu sois" : ""}.`, ["bilan", "visio"]];
+      if (t === "regulier") return ["bilan", `On commence par un bilan complet, puis on te construit un programme sur-mesure pour ${g}. Idéal pour t'entraîner seul·e, mais sur de bonnes bases.`, ["essentiel", "programme"]];
+      return ["essentiel", `Ton programme sur-mesure, plus une séance visio chaque semaine, un bilan mensuel et des conseils nutrition pour ${g}, sans jamais être seul·e.`, ["bilan", loin ? "visio" : "argent"]];
     }
     if (loin) {
-      if (a.rythme === "test") return ["visio", `Pas besoin d'habiter dans le sud : une séance individuelle en visio avec ton coach pour ${g}, où que tu sois.`, ""];
-      return ["essentiel", `Le meilleur suivi à distance pour ${g} : une séance visio par semaine, un programme sur-mesure, un bilan mensuel et des conseils nutrition.`, ""];
+      if (t === "test") return ["visio", `Pas besoin d'habiter dans le sud : une séance individuelle en visio avec ton coach pour ${g}, où que tu sois.`, ["essentiel", "programme"]];
+      return ["essentiel", `Le meilleur suivi à distance pour ${g} : une séance visio par semaine, un programme sur-mesure, un bilan mensuel et des conseils nutrition.`, ["visio", "bilan"]];
     }
-    if (a.rythme === "test") return ["domicile", `Ton coach vient chez toi ${coach} pour une séance 100 % adaptée à ton objectif : ${g}.`,
-      "Tu accroches ? Les packs 4, 8 et 12 séances font baisser le prix de chaque séance."];
-    if (a.rythme === "regulier") return ["argent", `Une séance de coaching par semaine ${coach}, un programme sur-mesure, un suivi individualisé et un bilan mensuel pour ${g}.`,
-      "Tu préfères payer à la séance ? Le pack 8 séances à domicile est aussi une très bonne option."];
-    return ["or", `Deux séances par semaine ${coach}, un programme sur-mesure et un programme alimentaire personnalisé : la formule la plus complète pour ${g}.`,
-      "Envie d'aller encore plus loin ? La formule Platine te donne en plus la priorité dans les disponibilités."];
+    if (t === "test") return ["domicile", `Ton coach vient chez toi, ${coach}, pour une séance 100 % adaptée à ton objectif : ${g}.`, ["pack4", "collectif"]];
+    if (t === "regulier") return ["argent", `Une séance de coaching par semaine ${coach}, un programme sur-mesure, un suivi individualisé et un bilan mensuel pour ${g}.`, ["pack8", "essentiel"]];
+    return ["or", `Deux séances par semaine ${coach}, un programme sur-mesure et un programme alimentaire personnalisé : la formule la plus complète pour ${g}.`, ["platine", "pack12"]];
   };
+  const isBf = () => document.documentElement.classList.contains("is-bf");
+  const price = ([, p, bf, unit]) => isBf() ? `<s>${p} €</s>${bf} €${unit}` : `${p} €${unit}`;
   const finish = () => {
     const a = Object.fromEntries(new FormData(form));
-    const [key, why, alt] = pick(a);
-    const [name, price, bf, unit, anchor] = OFFERS[key];
-    const isBf = document.documentElement.classList.contains("is-bf");
-    document.getElementById("match-name").textContent = name;
-    document.getElementById("match-price").innerHTML = isBf
-      ? `<s>${price} €</s>${bf} €${unit}<span class="tag">Black Friday</span>`
-      : `${price} €${unit}`;
+    const [key, why, alts] = pick(a);
+    const o = OFFERS[key];
+    document.getElementById("match-name").textContent = o[0];
+    document.getElementById("match-price").innerHTML = price(o) + (isBf() ? '<span class="tag">Black Friday</span>' : "");
     document.getElementById("match-why").textContent = why;
-    document.getElementById("match-alt").textContent = alt;
-    document.getElementById("match-see").href = anchor;
+    document.getElementById("match-more").innerHTML = "<p>Ça peut aussi te correspondre</p>" + alts.map((k) =>
+      `<a class="match__mini" href="${OFFERS[k][4]}"><strong>${OFFERS[k][0]}</strong><small>${NOTE[k]}</small><span>${price(OFFERS[k])}</span></a>`).join("");
+    document.getElementById("match-see").href = o[4];
     bar.style.width = "100%";
     form.hidden = true; back.hidden = true; result.hidden = false;
   };
